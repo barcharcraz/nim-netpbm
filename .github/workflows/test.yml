@@ -1,0 +1,45 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        nim-version: ["1.6.20", "stable"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: ${{ matrix.nim-version }}
+      - name: Build Netpbm Stable 11.02.28
+        shell: bash
+        run: |
+          svn export --quiet -r 5303 https://svn.code.sf.net/p/netpbm/code/stable "$RUNNER_TEMP/netpbm"
+          cp "$RUNNER_TEMP/netpbm/config.mk.in" "$RUNNER_TEMP/netpbm/config.mk"
+          printf '\nCFLAGS_SHLIB = -fPIC\n' >> "$RUNNER_TEMP/netpbm/config.mk"
+          make -C "$RUNNER_TEMP/netpbm" -j2 lib/all
+      - name: Run format and ABI tests
+        run: nimble test -y
+        env:
+          C_INCLUDE_PATH: ${{ runner.temp }}/netpbm/lib/importinc
+          LD_LIBRARY_PATH: ${{ runner.temp }}/netpbm/lib
+      - name: Check imported symbols
+        shell: bash
+        run: |
+          rg -o 'importc: "[^"]+"' src/netpbm \
+            | sed 's/.*importc: "//;s/"$//' \
+            | sort -u > "$RUNNER_TEMP/nim-symbols"
+          nm -D --defined-only "$RUNNER_TEMP/netpbm/lib/libnetpbm.so.11.102" \
+            | awk '{print $3}' \
+            | sort -u > "$RUNNER_TEMP/c-symbols"
+          comm -23 "$RUNNER_TEMP/nim-symbols" "$RUNNER_TEMP/c-symbols" \
+            > "$RUNNER_TEMP/missing-symbols"
+          test ! -s "$RUNNER_TEMP/missing-symbols"
+      - name: Compile example
+        run: nim c -r --path:src examples/write_ppm.nim -- "$RUNNER_TEMP/example.ppm"
+        env:
+          LD_LIBRARY_PATH: ${{ runner.temp }}/netpbm/lib

@@ -1,5 +1,4 @@
 import pm_config
-import pm
 import pam
 import colorname
 type

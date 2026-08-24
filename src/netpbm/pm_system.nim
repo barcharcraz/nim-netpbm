@@ -43,7 +43,7 @@ proc pm_accept_null*(pipetosuckFd: cint; accepterParm: pointer) {.cdecl,
 type
   bufferDesc* {.bycopy.} = object
     size*: cuint
-    buffer*: ptr cuchar
+    buffer*: ptr uint8
     bytesTransferredP*: ptr cuint
 
   pm_bufferDesc* = bufferDesc

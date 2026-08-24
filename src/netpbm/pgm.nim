@@ -3,6 +3,13 @@ import pm
 type
   gray* = cuint
 
+const
+  PGM_OVERALLMAXVAL* = 65535'u32
+  PGM_MAXMAXVAL* = 255'u32
+  PGM_FORMAT* = 20530
+  RPGM_FORMAT* = 20533
+  PGM_TYPE* = PGM_FORMAT
+
 proc pgm_init*(argcP: ptr cint; argv: cstringArray) {.cdecl, importc: "pgm_init",
     dynlib: netpbm.}
 proc pgm_allocrow*(cols: cuint): ptr gray {.cdecl, importc: "pgm_allocrow",

@@ -1,8 +1,10 @@
 import pm_config
 when defined(windows):
     import winlean
+    type pm_pid_t* = cint
 else:
     import posix
+    type pm_pid_t* = Pid
 
 type
   pm_pixelcoord* {.bycopy.} = object
@@ -49,11 +51,13 @@ proc pm_setjmpbuf*(jmpbufP: pointer) {.cdecl, importc: "pm_setjmpbuf",
 proc pm_setjmpbufsave*(jmpbufP: pointer; oldJmpbufPP: ptr pointer) {.cdecl,
     importc: "pm_setjmpbufsave", dynlib: netpbm.}
 proc pm_longjmp*() {.cdecl, importc: "pm_longjmp", dynlib: netpbm.}
-proc pm_fork*(iAmParentP: ptr cint; childPidP: ptr Pid; errorP: cstringArray) {.cdecl,
+proc pm_fork*(iAmParentP: ptr cint; childPidP: ptr pm_pid_t;
+             errorP: cstringArray) {.cdecl,
     importc: "pm_fork", dynlib: netpbm.}
-proc pm_waitpid*(pid: Pid; statusP: ptr cint; options: cint; exitedPidP: ptr Pid;
+proc pm_waitpid*(pid: pm_pid_t; statusP: ptr cint; options: cint;
+                exitedPidP: ptr pm_pid_t;
                 errorP: cstringArray) {.cdecl, importc: "pm_waitpid", dynlib: netpbm.}
-proc pm_waitpidSimple*(pid: Pid) {.cdecl, importc: "pm_waitpidSimple",
+proc pm_waitpidSimple*(pid: pm_pid_t) {.cdecl, importc: "pm_waitpidSimple",
                                   dynlib: netpbm.}
 type
   pm_usermessagefn* = proc (msg: cstring) {.cdecl.}
@@ -65,6 +69,12 @@ type
 
 proc pm_setusererrormsgfn*(fn: ptr pm_usererrormsgfn) {.cdecl,
     importc: "pm_setusererrormsgfn", dynlib: netpbm.}
+proc pm_message*(format: cstring) {.cdecl, varargs, importc: "pm_message",
+                                  dynlib: netpbm.}
+proc pm_errormsg*(format: cstring) {.cdecl, varargs, importc: "pm_errormsg",
+                                   dynlib: netpbm.}
+proc pm_error*(reason: cstring) {.cdecl, varargs, importc: "pm_error",
+                                dynlib: netpbm.}
 proc pm_have_float_format*(): cint {.cdecl, importc: "pm_have_float_format",
                                   dynlib: netpbm.}
 proc pm_usage*(usage: ptr char) {.cdecl, importc: "pm_usage", dynlib: netpbm.}
@@ -77,12 +87,12 @@ proc pm_closer*(f: ptr FILE) {.cdecl, importc: "pm_closer", dynlib: netpbm.}
 proc pm_closew*(f: ptr FILE) {.cdecl, importc: "pm_closew", dynlib: netpbm.}
 proc pm_readchar*(ifP: ptr FILE; cP: cstring) {.cdecl, importc: "pm_readchar",
     dynlib: netpbm.}
-proc pm_readcharu*(ifP: ptr FILE; cP: ptr cuchar) {.inline, cdecl.} =
+proc pm_readcharu*(ifP: ptr FILE; cP: ptr uint8) {.inline, cdecl.} =
   pm_readchar(ifP, cast[cstring](cP))
 
 proc pm_writechar*(ofP: ptr FILE; c: char) {.cdecl, importc: "pm_writechar",
                                        dynlib: netpbm.}
-proc pm_writecharu*(ofP: ptr FILE; c: cuchar) {.inline, cdecl.} =
+proc pm_writecharu*(ofP: ptr FILE; c: uint8) {.inline, cdecl.} =
   pm_writechar(ofP, cast[char](c))
 
 proc pm_readbigshort*(ifP: ptr FILE; sP: ptr cshort): cint {.cdecl,
@@ -139,8 +149,17 @@ proc pm_readmagicnumber*(ifP: ptr FILE): cint {.cdecl, importc: "pm_readmagicnum
     dynlib: netpbm.}
 proc pm_read_unknown_size*(ifP: ptr FILE; buf: ptr clong): cstring {.cdecl,
     importc: "pm_read_unknown_size", dynlib: netpbm.}
+proc pm_getline*(ifP: ptr FILE; bufferP: cstringArray; bufferSzP: ptr csize_t;
+                 eofP: ptr cint; lineLenP: ptr csize_t) {.cdecl,
+    importc: "pm_getline", dynlib: netpbm.}
+proc pm_readfile*(fileP: ptr FILE; bytesP: ptr ptr uint8; szP: ptr csize_t) {.
+    cdecl, importc: "pm_readfile", dynlib: netpbm.}
+proc pm_writefile*(fileP: ptr FILE; bytes: ptr uint8; sz: csize_t) {.cdecl,
+    importc: "pm_writefile", dynlib: netpbm.}
 proc pm_bs_short*(s: cshort): cshort {.cdecl, importc: "pm_bs_short", dynlib: netpbm.}
 proc pm_bs_long*(l: clong): clong {.cdecl, importc: "pm_bs_long", dynlib: netpbm.}
+proc pm_is_seekable*(fileP: ptr FILE): cint {.cdecl, importc: "pm_is_seekable",
+    dynlib: netpbm.}
 proc pm_tell*(fileP: ptr FILE): cuint {.cdecl, importc: "pm_tell", dynlib: netpbm.}
 proc pm_tell2*(fileP: ptr FILE; fileposP: pointer; fileposSize: cuint) {.cdecl,
     importc: "pm_tell2", dynlib: netpbm.}
@@ -171,10 +190,3 @@ proc pm_parse_width*(arg: cstring): cuint {.cdecl, importc: "pm_parse_width",
                                         dynlib: netpbm.}
 proc pm_parse_height*(arg: cstring): cuint {.cdecl, importc: "pm_parse_height",
     dynlib: netpbm.}
-proc malloc2*(a2: cint; a3: cint): pointer {.cdecl, importc: "malloc2", dynlib: netpbm.}
-proc malloc3*(a2: cint; a3: cint; a4: cint): pointer {.cdecl, importc: "malloc3",
-    dynlib: netpbm.}
-proc n_overflow2*(a2: cint; a3: cint) {.cdecl, importc: "__overflow2", dynlib: netpbm.}
-proc overflow3*(a2: cint; a3: cint; a4: cint) {.cdecl, importc: "overflow3",
-    dynlib: netpbm.}
-proc overflow_add*(a2: cint; a3: cint) {.cdecl, importc: "overflow_add", dynlib: netpbm.}

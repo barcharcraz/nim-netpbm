@@ -1,5 +1,4 @@
 import pm_config
-import pm
 import pam
 type
   pamd_point* {.bycopy.} = object
@@ -26,7 +25,7 @@ type
   pamd_linelegparms* {.bycopy.} = object
     `end`*: pamd_point
 
-  INNER_C_UNION_3338057505* {.bycopy.} = object {.union.}
+  INNER_C_UNION_3338057505* {.bycopy, union.} = object
     linelegparms*: pamd_linelegparms
 
   pamd_pathleg* {.bycopy.} = object
@@ -37,13 +36,15 @@ type
     version*: cuint
     begPoint*: pamd_point
     legCount*: cuint
-    legSize*: csize
+    legSize*: csize_t
     legs*: ptr pamd_pathleg
 
   pamd_drawproc* = proc (a2: ptr ptr `tuple`; a3: cuint; a4: cuint; a5: cuint; a6: sample;
                       a7: pamd_point; a8: pointer) {.cdecl.}
 
-var pamd_point_drawproc* {.importc: "pamd_point_drawproc", dynlib: netpbm.}: pamd_drawproc
+proc pamd_point_drawproc*(tuples: ptr ptr `tuple`; cols, rows, depth: cuint;
+                         maxval: sample; point: pamd_point; clientdata: pointer) {.
+    cdecl, importc: "pamd_point_drawproc", dynlib: netpbm.}
 
 proc pamd_setlinetype*(`type`: cint): cint {.cdecl, importc: "pamd_setlinetype",
     dynlib: netpbm.}
@@ -74,9 +75,6 @@ proc pamd_filledrectangle*(tuples: ptr ptr `tuple`; cols: cint; rows: cint; dept
                           maxval: sample; left: cint; top: cint; width: cint;
                           height: cint; drawProc: pamd_drawproc; clientdata: pointer) {.
     cdecl, importc: "pamd_filledrectangle", dynlib: netpbm.}
-proc pamd_fill_path*(tuples: ptr ptr `tuple`; cols: cint; rows: cint; depth: cint;
-                    maxval: sample; pathP: ptr pamd_path; color: `tuple`) {.cdecl,
-    importc: "pamd_fill_path", dynlib: netpbm.}
 type
   fillobj* {.bycopy.} = object
   

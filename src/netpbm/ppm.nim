@@ -9,6 +9,13 @@ type
     g*: pixval
     b*: pixval
 
+const
+  PPM_OVERALLMAXVAL* = PGM_OVERALLMAXVAL
+  PPM_MAXMAXVAL* = PGM_MAXMAXVAL
+  PPM_FORMAT* = 20531
+  RPPM_FORMAT* = 20534
+  PPM_TYPE* = PPM_FORMAT
+
 
 proc ppm_whitepixel*(maxval: pixval): pixel {.inline, cdecl.} =
   var retval: pixel
@@ -87,10 +94,10 @@ proc ppm_colorvalue*(p: pixel): pixval {.inline, cdecl.} =
       (if (((p).g)) > (((p).b)): (((p).g)) else: (((p).b))))
 
 proc ppm_saturation*(p: pixel; maxval: pixval): pixval {.inline, cdecl.} =
-  var maxIntensity: pixval
-  var minIntensity: pixval
-  var range: pixval
-  return (pixval)(cast[culong](range * maxval div maxIntensity))
+  let maxIntensity = max(p.r, max(p.g, p.b))
+  let minIntensity = min(p.r, min(p.g, p.b))
+  let valueRange = maxIntensity - minIntensity
+  return pixval(culong(valueRange) * culong(maxval) div culong(maxIntensity))
 
 type
   bk_color* {.size: sizeof(cint).} = enum

@@ -20,13 +20,13 @@ type
     flags*: cint
 
   optStruct2* {.bycopy.} = object
-    short_allowed*: cuchar
-    allowNegNum*: cuchar
+    short_allowed*: uint8
+    allowNegNum*: uint8
     opt_table*: ptr optStruct
 
   optStruct3* {.bycopy.} = object
-    short_allowed*: cuchar
-    allowNegNum*: cuchar
+    short_allowed*: uint8
+    allowNegNum*: uint8
     opt_table*: ptr optEntry
 
 

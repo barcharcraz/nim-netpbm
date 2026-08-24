@@ -1,16 +1,15 @@
 import pm_config
-import pm
 type
   ppmd_fontHeader* {.bycopy.} = object
     signature*: array[8, char]
-    format*: cuchar
-    characterCount*: cuchar
-    firstCodePoint*: cuchar
+    format*: uint8
+    characterCount*: uint8
+    firstCodePoint*: uint8
 
   ppmd_glyphHeader* {.bycopy.} = object
-    commandCount*: cuchar
-    skipBefore*: cuchar
-    skipAfter*: cuchar
+    commandCount*: uint8
+    skipBefore*: uint8
+    skipAfter*: uint8
 
   ppmd_glyphCommandVerb* {.size: sizeof(cint).} = enum
     CMD_NOOP = 0, CMD_DRAWLINE = 1, CMD_MOVEPEN = 2
@@ -19,8 +18,8 @@ type
 type
   ppmd_glyphCommand* {.bycopy.} = object
     verb*: ppmd_glyphCommandVerb
-    x*: cuchar
-    y*: cuchar
+    x*: uint8
+    y*: uint8
 
   ppmd_glyph* {.bycopy.} = object
     header*: ppmd_glyphHeader

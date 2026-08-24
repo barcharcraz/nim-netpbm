@@ -6,15 +6,15 @@ type
     PM_RLE_PALM16, PM_RLE_PALMPDB
 
 
-proc pm_rlenc_maxbytes*(inSize: csize; mode: pm_RleMode): csize {.cdecl,
+proc pm_rlenc_maxbytes*(inSize: csize_t; mode: pm_RleMode): csize_t {.cdecl,
     importc: "pm_rlenc_maxbytes", dynlib: netpbm.}
-proc pm_rlenc_allocoutbuf*(outbufP: ptr ptr cuchar; inSize: csize; mode: pm_RleMode) {.
+proc pm_rlenc_allocoutbuf*(outbufP: ptr ptr uint8; inSize: csize_t; mode: pm_RleMode) {.
     cdecl, importc: "pm_rlenc_allocoutbuf", dynlib: netpbm.}
 proc pm_rlenc_freebuf*(buf: pointer) {.cdecl, importc: "pm_rlenc_freebuf",
                                     dynlib: netpbm.}
-proc pm_rlenc_compressbyte*(inbuf: ptr cuchar; outbuf: ptr cuchar; mode: pm_RleMode;
-                           inSize: csize; outputSizeP: ptr csize) {.cdecl,
+proc pm_rlenc_compressbyte*(inbuf: ptr uint8; outbuf: ptr uint8; mode: pm_RleMode;
+                           inSize: csize_t; outputSizeP: ptr csize_t) {.cdecl,
     importc: "pm_rlenc_compressbyte", dynlib: netpbm.}
-proc pm_rlenc_compressword*(inbuf: ptr uint16; outbuf: ptr cuchar; mode: pm_RleMode;
-                           itemCnt: csize; outputSizeP: ptr csize) {.cdecl,
+proc pm_rlenc_compressword*(inbuf: ptr uint16; outbuf: ptr uint8; mode: pm_RleMode;
+                           itemCnt: csize_t; outputSizeP: ptr csize_t) {.cdecl,
     importc: "pm_rlenc_compressword", dynlib: netpbm.}

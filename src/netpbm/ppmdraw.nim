@@ -1,5 +1,4 @@
 import pm_config
-import pm
 import ppm
 type
   ppmd_point* {.bycopy.} = object
@@ -26,7 +25,7 @@ type
   ppmd_linelegparms* {.bycopy.} = object
     `end`*: ppmd_point
 
-  INNER_C_UNION_2341752914* {.bycopy.} = object {.union.}
+  INNER_C_UNION_2341752914* {.bycopy, union.} = object
     linelegparms*: ppmd_linelegparms
 
   ppmd_pathleg* {.bycopy.} = object
@@ -41,7 +40,7 @@ type
     version*: cuint
     begPoint*: ppmd_point
     legCount*: cuint
-    legSize*: csize
+    legSize*: csize_t
     legs*: ptr ppmd_pathleg
 
   ppmd_pathbuilder* {.bycopy.} = object
@@ -75,9 +74,13 @@ type
   ppmd_drawproc* = proc (a2: ptr ptr pixel; a3: cint; a4: cint; a5: pixval; a6: cint; a7: cint;
                       a8: pointer) {.cdecl.}
 
-var ppmd_point_drawprocp* {.importc: "ppmd_point_drawprocp", dynlib: netpbm.}: ppmd_drawprocp
+proc ppmd_point_drawprocp*(pixels: ptr ptr pixel; cols, rows: cuint;
+                          maxval: pixval; point: ppmd_point; clientdata: pointer) {.
+    cdecl, importc: "ppmd_point_drawprocp", dynlib: netpbm.}
 
-var ppmd_point_drawproc* {.importc: "ppmd_point_drawproc", dynlib: netpbm.}: ppmd_drawproc
+proc ppmd_point_drawproc*(pixels: ptr ptr pixel; cols, rows: cint;
+                         maxval: pixval; x, y: cint; clientdata: pointer) {.cdecl,
+    importc: "ppmd_point_drawproc", dynlib: netpbm.}
 
 proc ppmd_setlinetype*(`type`: cint): cint {.cdecl, importc: "ppmd_setlinetype",
     dynlib: netpbm.}

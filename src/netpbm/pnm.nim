@@ -1,5 +1,7 @@
 import pm_config
 import pm
+import pbm
+import pgm
 import ppm
 type
   xel* = pixel
@@ -50,5 +52,11 @@ proc pnm_promoteformatrow*(xelrow: ptr xel; cols: cint; maxval: xelval; format: 
     importc: "pnm_promoteformatrow", dynlib: netpbm.}
 proc pnm_xeltopixel*(inputxel: xel; format: cint): pixel {.cdecl,
     importc: "pnm_xeltopixel", dynlib: netpbm.}
+proc pnm_pixeltoxel*(inputPixel: pixel): xel {.cdecl,
+    importc: "pnm_pixeltoxel", dynlib: netpbm.}
+proc pnm_graytoxel*(inputGray: gray): xel {.cdecl,
+    importc: "pnm_graytoxel", dynlib: netpbm.}
+proc pnm_bittoxel*(inputBit: bit; maxval: xelval): xel {.cdecl,
+    importc: "pnm_bittoxel", dynlib: netpbm.}
 proc pnm_parsecolorxel*(colorName: cstring; maxval: xelval; format: cint): xel {.cdecl,
     importc: "pnm_parsecolorxel", dynlib: netpbm.}
