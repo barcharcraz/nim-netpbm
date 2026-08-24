@@ -15,6 +15,8 @@ jobs:
       - uses: jiro4989/setup-nim-action@v2
         with:
           nim-version: ${{ matrix.nim-version }}
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y subversion ripgrep
       - name: Build Netpbm Stable 11.02.28
         shell: bash
         run: |
