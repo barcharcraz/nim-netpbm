@@ -49,4 +49,9 @@ cross the ABI.
 
 ## License
 
-MIT, as declared by the package manifest.
+The Nim bindings are MIT-licensed, as declared by the package manifest.
+Netpbm itself is not bundled and must be installed separately. Netpbm does not
+use one project-wide license: its
+[official legal information](https://netpbm.sourceforge.net/#legal)
+explains that individual source files carry GPL, BSD, MIT, and other
+open-source terms. Review the notices in the Netpbm release you distribute.
